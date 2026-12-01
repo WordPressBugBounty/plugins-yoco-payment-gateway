@@ -21,6 +21,10 @@ class Logger {
 		$this->log( WC_Log_Levels::ERROR, $message, $context );
 	}
 
+	public function logWarning( $message, array $context = array() ): void {
+		$this->log( WC_Log_Levels::WARNING, $message, $context );
+	}
+
 	public function logInfo( $message, array $context = array() ): void {
 		$this->log( WC_Log_Levels::INFO, $message, $context );
 	}

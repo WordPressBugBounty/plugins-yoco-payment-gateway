@@ -14,12 +14,20 @@ use function Yoco\yoco;
 
 class Checkout {
 
+	// How long a checkout stays payable.
+	public const TTL_MINUTES = 1440;
+
 	private ?WC_Order $order = null;
 
 	public function __construct( WC_Order $order ) {
 		$this->order = $order;
 	}
 
+	/**
+	 * Build the create checkout payload.
+	 *
+	 * @return Payload
+	 */
 	public function buildPayload(): Payload {
 		return ( new Payload() )
 			->setAmount( $this->getOrderTotal() )
@@ -29,7 +37,8 @@ class Checkout {
 			->setFailureUrl( $this->absoluteUrl( $this->getOrderCheckoutPaymentUrl( 'failed' ) ) )
 			->setMetadata( $this->buildMetadata( $this->order ) )
 			->setLineItems( $this->buildLineItems( $this->order ) )
-			->setExternalId( $this->order->get_order_key() );
+			->setExternalId( $this->order->get_order_key() )
+			->setExpiresAt( gmdate( 'Y-m-d\TH:i:s\Z', time() + self::TTL_MINUTES * MINUTE_IN_SECONDS ) );
 	}
 
 	private function buildMetadata( WC_Order $order ): Metadata {

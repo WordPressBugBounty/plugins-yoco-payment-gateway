@@ -26,6 +26,8 @@ class WebhookPayload {
 
 	private ?string $failureReason = null;
 
+	private ?string $mode = null;
+
 	public function setId( string $id ): void {
 		$this->id = $id;
 	}
@@ -132,5 +134,13 @@ class WebhookPayload {
 
 	public function getFailureReason(): ?string {
 		return $this->failureReason;
+	}
+
+	public function setMode( string $mode ): void {
+		$this->mode = $mode;
+	}
+
+	public function getMode(): ?string {
+		return $this->mode;
 	}
 }

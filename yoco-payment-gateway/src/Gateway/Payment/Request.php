@@ -66,18 +66,19 @@ class Request {
 		);
 	}
 
+	/**
+	 * Headers of the checkout create request.
+	 *
+	 * The create has no X-Correlation-ID: Yoco assigns the checkout ID in the response, a stored ID belongs to the checkout this one replaces.
+	 *
+	 * @return array
+	 */
 	public function getHeaders() {
 		$headers = array(
 			'Content-Type'  => 'application/json',
 			'Authorization' => $this->installation->getApiBearer(),
 			'X-Product'     => 'woocommerce',
 		);
-
-		$checkout_id = yoco( Metadata::class )->getOrderCheckoutId( $this->order );
-
-		if ( $checkout_id ) {
-			$headers['X-Correlation-ID'] = $checkout_id;
-		}
 
 		return apply_filters( 'yoco_payment_gateway/payment/request/headers', $headers );
 	}

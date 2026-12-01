@@ -32,6 +32,8 @@ class Payload {
 
 	private string $productType = 'woocommerce';
 
+	private string $expiresAt = '';
+
 	public function setAmount( int $amount ): self {
 		$this->amount = $amount;
 
@@ -98,6 +100,12 @@ class Payload {
 		return $this;
 	}
 
+	public function setExpiresAt( string $expiresAt ): self {
+		$this->expiresAt = $expiresAt;
+
+		return $this;
+	}
+
 	public function toArray(): array {
 		return array(
 			'amount'         => $this->amount,
@@ -112,6 +120,7 @@ class Payload {
 			'lineItems'      => $this->lineItems,
 			'externalId'     => $this->externalId,
 			'productType'    => $this->productType,
+			'expiresAt'      => $this->expiresAt,
 		);
 	}
 }

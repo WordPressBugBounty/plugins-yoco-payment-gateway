@@ -29,6 +29,11 @@ class PaymentWebhookPayloadParser implements WebhookPayloadParser {
 		$this->payload->setCheckoutId( $data['payload']['metadata']['checkoutId'] );
 		$this->payload->setPaymentId( $data['payload']['id'] );
 
+		// Optional: a payment webhook without a mode is still processed.
+		if ( isset( $data['payload']['mode'] ) && is_string( $data['payload']['mode'] ) ) {
+			$this->payload->setMode( $data['payload']['mode'] );
+		}
+
 		return $this->payload;
 	}
 

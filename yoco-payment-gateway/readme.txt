@@ -4,7 +4,7 @@ Tags: woocommerce,payment gateway
 Requires at least: 6.4.0
 Tested up to: 7.1
 Requires PHP: 7.4.0
-Stable tag: 3.9.5
+Stable tag: 3.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -135,6 +135,12 @@ Set the plugin to Test mode, fetch your Test Keys from the [Yoco Business Porta
 More detailed installation notes can be found in [Yoco Gateway for WooCommerce: User Guide.](https://support.yoco.help/s/article/Yoco-for-WooCommerce) or you can [get in touch with us](https://www.yoco.com/za/contact/).
 
 == Changelog ==
+
+= 3.10.0 =
+* Add   - Yoco checkouts expire after 24 hours.
+* Add   - "Pay for order" opens a new Yoco checkout when the previous one has expired.
+* Add   - A late payment on a replaced checkout still completes the order. A second payment on an order that is already paid adds an order note telling you to contact Yoco support.
+* Tweak - A new checkout restarts the order's payment status checks.
 
 = 3.9.5 =
 * Fix   - Payment status checks are no longer sent to Yoco without a secret key. A failed check now waits longer before each retry and stops after 30 attempts, instead of repeating every minute.
@@ -427,3 +433,8 @@ Change plugin Text Domain from yoco_wc_payment_gateway to yoco-payment-gateway.
 = 1.000 =
 
 * Initial Release.
+
+== Upgrade Notice ==
+
+= 3.10.0 =
+Unpaid Yoco checkouts expire after 24 hours, and "Pay for order" opens a fresh checkout. Older versions cannot recover expired "Pay for order" links once Yoco turns on checkout expiry for all stores.

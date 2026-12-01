@@ -4,7 +4,11 @@ namespace Yoco\Integrations\Yoco\Webhooks\Processors;
 
 use WC_Order;
 use WP_REST_Response;
+use Yoco\Gateway\Metadata;
+use Yoco\Integrations\Yoco\Webhooks\Models\WebhookPayload;
 use Yoco\Repositories\OrdersRepository;
+
+use function Yoco\yoco;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -50,5 +54,19 @@ abstract class WebhookProcessor {
 	 */
 	protected function getOrderByCheckoutId( string $checkoutId ): ?WC_Order {
 		return OrdersRepository::getByYocoCheckoutId( $checkoutId );
+	}
+
+	/**
+	 * Tell whether the payload is about a payment other than the one that paid the order, a duplicate payment.
+	 *
+	 * @param  WC_Order       $order WooCommerce Order.
+	 * @param  WebhookPayload $payload Payload.
+	 *
+	 * @return bool
+	 */
+	protected function isOfDuplicatePayment( WC_Order $order, WebhookPayload $payload ): bool {
+		$order_payment_id = yoco( Metadata::class )->getOrderPaymentId( $order );
+
+		return '' !== $order_payment_id && $payload->getPaymentId() !== $order_payment_id;
 	}
 }

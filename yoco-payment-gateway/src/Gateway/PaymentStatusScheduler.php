@@ -43,7 +43,7 @@ class PaymentStatusScheduler {
 			as_schedule_recurring_action( time(), self::SCHEDULE_INTERVAL, 'yoco_payment_gateway_process_order_payment', array(), 'yoco', true );
 		}
 
-		// Add order to processing list.
+		// Add order to processing list, a new checkout starts a new polling run.
 		$this->add_order( $order->get_id() );
 	}
 
@@ -96,15 +96,47 @@ class PaymentStatusScheduler {
 	}
 
 	public function process_list() {
-		$orders_to_process = get_option( 'yoco_orders_pending_payment', array() );
+		$orders_to_process = $this->read_queue();
 
-		if ( empty( $orders_to_process ) || ! is_array( $orders_to_process ) ) {
+		if ( empty( $orders_to_process ) ) {
 			return;
 		}
 
-		foreach ( $orders_to_process as $order_id => $order_data ) {
-			$this->process_queued_order( $order_id, $order_data );
+		foreach ( array_keys( $orders_to_process ) as $order_id ) {
+			// Read the entry again, a new checkout may have reset it while earlier orders were checked.
+			$order_data = $this->queued_order_data( $order_id );
+
+			if ( null !== $order_data ) {
+				$this->process_queued_order( $order_id, $order_data );
+			}
 		}
+	}
+
+	/**
+	 * Get the stored queue entry of an order.
+	 *
+	 * @param  int $order_id WC Order ID.
+	 *
+	 * @return array|null Null when the order is no longer queued.
+	 */
+	private function queued_order_data( $order_id ): ?array {
+		$orders = $this->read_queue();
+
+		return isset( $orders[ $order_id ] ) && is_array( $orders[ $order_id ] ) ? $orders[ $order_id ] : null;
+	}
+
+	/**
+	 * Read the pending payment queue from the database, not the request's option cache.
+	 *
+	 * Another request, such as a new checkout, may have changed the queue since this request first read it.
+	 *
+	 * @return array
+	 */
+	private function read_queue(): array {
+		wp_cache_delete( 'yoco_orders_pending_payment', 'options' );
+		$orders = get_option( 'yoco_orders_pending_payment', array() );
+
+		return is_array( $orders ) ? $orders : array();
 	}
 
 	public function maybe_update_order_payment_status() {
@@ -504,9 +536,9 @@ class PaymentStatusScheduler {
 	 * @return void
 	 */
 	private function mark_order_cancelled( $order_id ): void {
-		$orders = get_option( 'yoco_orders_pending_payment', array() );
+		$orders = $this->read_queue();
 
-		if ( ! is_array( $orders ) || ! isset( $orders[ $order_id ] ) ) {
+		if ( ! isset( $orders[ $order_id ] ) ) {
 			return;
 		}
 
@@ -527,9 +559,9 @@ class PaymentStatusScheduler {
 	 * @return void
 	 */
 	private function reschedule_all(): void {
-		$orders = get_option( 'yoco_orders_pending_payment', array() );
+		$orders = $this->read_queue();
 
-		if ( ! is_array( $orders ) || empty( $orders ) ) {
+		if ( empty( $orders ) ) {
 			return;
 		}
 
@@ -632,33 +664,35 @@ class PaymentStatusScheduler {
 	/**
 	 * Add order to the pending payment list.
 	 *
+	 * An entry left by a previous checkout of the order is replaced: its backoff, retry count,
+	 * status and cancellation time belong to that checkout.
+	 *
 	 * @param  int $order_id WC Order ID.
 	 *
 	 * @return void
 	 */
 	private function add_order( $order_id ) {
-		$orders                 = get_option( 'yoco_orders_pending_payment', array() );
-		$orders                 = is_array( $orders ) ? $orders : array();
+		$orders                 = $this->read_queue();
 		$hold_stock_minutes     = (int) get_option( 'woocommerce_hold_stock_minutes', 60 );
 		$wait_before_processing = $hold_stock_minutes < self::WAIT_TIME_BEFORE_PROCESSING ? intval( $hold_stock_minutes / 2 ) : self::WAIT_TIME_BEFORE_PROCESSING;
 		$process_at             = ( new WC_DateTime( 'now + ' . $wait_before_processing . ' min' ) )->__toString();
 
-		if ( ! isset( $orders[ $order_id ] ) ) {
-			$orders[ $order_id ] = array(
-				't' => $process_at,
-				'i' => 1,
-				's' => 'init',
-			);
-			update_option( 'yoco_orders_pending_payment', $orders, false );
+		if ( isset( $orders[ $order_id ] ) && is_array( $orders[ $order_id ] ) ) {
+			yoco( Logger::class )->logInfo( sprintf( 'Reset the polling entry of order #%1$s for a new checkout, the previous entry was at attempt %2$d with status "%3$s".', $order_id, (int) ( $orders[ $order_id ]['i'] ?? 0 ), $orders[ $order_id ]['s'] ?? '' ) );
 		}
+
+		$orders[ $order_id ] = array(
+			't' => $process_at,
+			'i' => 1,
+			's' => 'init',
+		);
+		update_option( 'yoco_orders_pending_payment', $orders, false );
 	}
 
 	private function remove_order( $order_id ) {
-		$orders = get_option( 'yoco_orders_pending_payment', array() );
+		$orders = $this->read_queue();
 
-		if ( is_array( $orders ) ) {
-			unset( $orders[ $order_id ] );
-		}
+		unset( $orders[ $order_id ] );
 
 		update_option( 'yoco_orders_pending_payment', $orders, false );
 	}
@@ -673,7 +707,7 @@ class PaymentStatusScheduler {
 	 * @return void
 	 */
 	private function update_order( $order_id, $status = '', $increase_counter = true ) {
-		$orders = get_option( 'yoco_orders_pending_payment', array() );
+		$orders = $this->read_queue();
 
 		if ( isset( $orders[ $order_id ] ) ) {
 			$iteration    = (int) $orders[ $order_id ]['i'];

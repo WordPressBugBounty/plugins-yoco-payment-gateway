@@ -31,6 +31,18 @@ class OrdersRepository {
 			)
 		);
 
+		// A replaced checkout can still complete late, it is kept among the order's previous checkouts.
+		$by_previous_checkout = empty( $orders );
+		if ( $by_previous_checkout ) {
+			$orders = wc_get_orders(
+				array(
+					'meta_key'     => Metadata::PREVIOUS_CHECKOUT_ID_ORDER_META_KEY,
+					'meta_value'   => $sessionId,
+					'meta_compare' => '=',
+				)
+			);
+		}
+
 		if ( empty( $orders ) ) {
 			yoco( Logger::class )->logError( sprintf( 'Order of checkout ID (%s) not found in the repository.', $sessionId ) );
 			return null;
@@ -38,7 +50,15 @@ class OrdersRepository {
 
 		$order = array_shift( $orders );
 
-		return is_a( $order, WC_Order::class ) ? $order : null;
+		if ( ! is_a( $order, WC_Order::class ) ) {
+			return null;
+		}
+
+		if ( $by_previous_checkout ) {
+			yoco( Logger::class )->logInfo( sprintf( 'Order #%1$s found by its previous checkout %2$s.', $order->get_id(), $sessionId ) );
+		}
+
+		return $order;
 	}
 
 	public static function getByYocoPaymentId( string $paymentId ): ?WC_Order {

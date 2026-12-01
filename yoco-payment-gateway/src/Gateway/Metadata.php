@@ -5,7 +5,10 @@ namespace Yoco\Gateway;
 use WC_Order;
 use WC_Abstract_Order;
 use WC_Order_Refund;
+use Yoco\Helpers\Logger;
 use Yoco\Integrations\Yoco\Webhooks\Models\WebhookPayload;
+
+use function Yoco\yoco;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,6 +21,9 @@ class Metadata {
 	public const CHECKOUT_URL_ORDER_META_KEY = 'yoco_order_checkout_url';
 
 	public const CHECKOUT_MODE_ORDER_META_KEY = 'yoco_order_checkout_mode';
+
+	// One row per replaced checkout, a late payment on it still finds the order.
+	public const PREVIOUS_CHECKOUT_ID_ORDER_META_KEY = 'yoco_order_previous_checkout_id';
 
 	public const PAYMENT_ID_ORDER_META_KEY = 'yoco_order_payment_id';
 
@@ -34,9 +40,87 @@ class Metadata {
 	}
 
 	public function updateOrderCheckoutMeta( WC_Order $order, array $data ): void {
+		// Read the checkout ID this write overwrites from the database, a concurrent "Pay for order" may have stored one since the order was loaded.
+		$order->read_meta_data( true );
+		$overwritten_checkout_id = $this->getOrderCheckoutId( $order );
+
+		if ( '' !== $overwritten_checkout_id && $overwritten_checkout_id !== $data['id'] ) {
+			$order->add_meta_data( self::PREVIOUS_CHECKOUT_ID_ORDER_META_KEY, $overwritten_checkout_id, false );
+			// Restart WooCommerce's unpaid order cancel window with the new checkout, the first save below persists it.
+			$order->set_date_modified( time() );
+		}
+
 		$this->updateOrderMeta( $order, self::CHECKOUT_ID_ORDER_META_KEY, $data['id'] );
 		$this->updateOrderMeta( $order, self::CHECKOUT_MODE_ORDER_META_KEY, $data['processingMode'] );
 		$this->updateOrderMeta( $order, self::CHECKOUT_URL_ORDER_META_KEY, $data['redirectUrl'] );
+	}
+
+	/**
+	 * Make the checkout that took the payment the order's current checkout, so refunds go to it, and note it on the order.
+	 *
+	 * @param  WC_Order    $order WC Order.
+	 * @param  string      $checkout_id Yoco checkout ID that took the payment.
+	 * @param  string|null $mode Processing mode of the payment, `live` or `test`, kept as stored when invalid.
+	 *
+	 * @return void
+	 */
+	public function promoteOrderCheckout( WC_Order $order, string $checkout_id, ?string $mode ): void {
+		// Read the current checkout from the database, a concurrent "Pay for order" may have replaced it since the order was loaded.
+		$order->read_meta_data( true );
+		$replaced_checkout_id = $this->getOrderCheckoutId( $order );
+
+		if ( '' === $checkout_id || $replaced_checkout_id === $checkout_id ) {
+			return;
+		}
+
+		$order->delete_meta_data_value( self::PREVIOUS_CHECKOUT_ID_ORDER_META_KEY, $checkout_id );
+
+		if ( '' !== $replaced_checkout_id && ! in_array( $replaced_checkout_id, $this->getOrderPreviousCheckoutIds( $order ), true ) ) {
+			$order->add_meta_data( self::PREVIOUS_CHECKOUT_ID_ORDER_META_KEY, $replaced_checkout_id, false );
+		}
+
+		$order->delete_meta_data( self::CHECKOUT_URL_ORDER_META_KEY );
+
+		if ( in_array( $mode, Credentials::MODES, true ) ) {
+			$order->update_meta_data( self::CHECKOUT_MODE_ORDER_META_KEY, $mode );
+		} else {
+			yoco( Logger::class )->logWarning( sprintf( 'Payment webhook for checkout %1$s of order #%2$s has no valid mode, kept mode "%3$s".', $checkout_id, $order->get_id(), $this->getOrderCheckoutMode( $order ) ) );
+		}
+
+		// Written without updateOrderMeta(): its checkout ID action adds the note for a newly created checkout, the note below tells the merchant about the promotion.
+		$order->update_meta_data( self::CHECKOUT_ID_ORDER_META_KEY, $checkout_id );
+		$order->save_meta_data();
+		$order->save();
+
+		$order->add_order_note(
+			sprintf(
+				// translators: 1: Yoco checkout ID that took the payment, 2: Yoco checkout ID it replaces as the order's current checkout.
+				__( 'Yoco: Payment received on previous checkout %1$s; it is now the order\'s current checkout, replacing checkout %2$s.', 'yoco-payment-gateway' ),
+				$checkout_id,
+				$replaced_checkout_id
+			)
+		);
+
+		yoco( Logger::class )->logInfo( sprintf( 'Checkout %1$s took the payment of order #%2$s and is now its current checkout, replacing checkout "%3$s".', $checkout_id, $order->get_id(), $replaced_checkout_id ) );
+	}
+
+	/**
+	 * Get the IDs of the checkouts the order's current checkout replaced.
+	 *
+	 * @param  WC_Order $order WC Order.
+	 *
+	 * @return string[]
+	 */
+	public function getOrderPreviousCheckoutIds( WC_Order $order ): array {
+		$ids = array();
+
+		foreach ( (array) $order->get_meta( self::PREVIOUS_CHECKOUT_ID_ORDER_META_KEY, false ) as $meta ) {
+			if ( isset( $meta->value ) && is_string( $meta->value ) ) {
+				$ids[] = $meta->value;
+			}
+		}
+
+		return $ids;
 	}
 
 	public function getOrderCheckoutId( WC_Order $order ): string {

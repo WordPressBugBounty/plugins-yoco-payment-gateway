@@ -5,7 +5,7 @@
  * Description: Take debit and credit card payments on your store.
  * Author: Yoco
  * Author URI: https://www.yoco.com
- * Version: 3.9.5
+ * Version: 3.10.0
  * Requires at least: 6.4.0
  * Tested up to: 7.1
  * WC requires at least: 8.0.0
