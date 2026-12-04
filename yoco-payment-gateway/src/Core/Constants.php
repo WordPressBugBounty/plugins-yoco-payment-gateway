@@ -20,6 +20,19 @@ class Constants {
 		return ! empty( $this->getInstallationApiUrl() );
 	}
 
+	/**
+	 * URL of the diagnostics API, with a `%s` in place of the installation ID.
+	 *
+	 * @return string
+	 */
+	public function getDiagnosticsApiUrl(): string {
+		if ( ! defined( 'YOCO_DIAGNOSTICS_API_URL' ) ) {
+			return '';
+		}
+
+		return YOCO_DIAGNOSTICS_API_URL;
+	}
+
 	public function getCheckoutApiUrl(): ?string {
 		if ( ! defined( 'YOCO_ONLINE_CHECKOUT_URL' ) ) {
 			return '';

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: "
 "https://wordpress.org/support/plugin/yoco-payment-gateway\n"
-"POT-Creation-Date: 2026-10-05 13:18:41+00:00\n"
+"POT-Creation-Date: 2026-12-03 11:29:56+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -60,6 +60,21 @@ msgstr ""
 msgid "Cannot unserialize singleton"
 msgstr ""
 
+#: src/Diagnostics/SendLogsAction.php:55
+msgid "You are not allowed to send the logs. Reload the page and try again."
+msgstr ""
+
+#: src/Diagnostics/SendLogsAction.php:68
+msgid ""
+"The logs could not be sent. Please try again later, or download the Yoco "
+"logs from WooCommerce > Status > Logs and attach them to your support "
+"request."
+msgstr ""
+
+#: src/Diagnostics/SendLogsField.php:32
+msgid "Send logs to Yoco support"
+msgstr ""
+
 #: src/Gateway/Admin/Notices.php:26
 msgid "Test mode enabled."
 msgstr ""
@@ -74,38 +89,38 @@ msgid "Payment method not available for unsafe websites (SSL)."
 msgstr ""
 
 #: src/Gateway/Checkout/Method.php:25 src/Gateway/Checkout/Method.php:39
-#: src/Gateway/Gateway.php:51 src/Gateway/Settings.php:39
+#: src/Gateway/Gateway.php:52 src/Gateway/Settings.php:39
 msgid "Yoco"
 msgstr ""
 
-#: src/Gateway/Gateway.php:52 src/Gateway/Settings.php:46
+#: src/Gateway/Gateway.php:53 src/Gateway/Settings.php:46
 msgid "Pay securely using a credit/debit card or other payment methods via Yoco."
 msgstr ""
 
-#: src/Gateway/Gateway.php:54 src/Helpers/Admin/Notices.php:54
+#: src/Gateway/Gateway.php:55 src/Helpers/Admin/Notices.php:54
 msgid "Yoco Payments"
 msgstr ""
 
-#: src/Gateway/Gateway.php:55
+#: src/Gateway/Gateway.php:56
 msgid "Yoco Payments."
 msgstr ""
 
-#: src/Gateway/Gateway.php:152
+#: src/Gateway/Gateway.php:153
 #. translators: %s: comma-separated list of invalid characters.
 msgid ""
 "\"First name\" and \"Last name\" fields may only contain letters, spaces, "
 "hyphens, and apostrophes. Please remove: \"%s\""
 msgstr ""
 
-#: src/Gateway/Gateway.php:159 src/Gateway/Gateway.php:193
+#: src/Gateway/Gateway.php:160 src/Gateway/Gateway.php:194
 msgid "First name"
 msgstr ""
 
-#: src/Gateway/Gateway.php:160 src/Gateway/Gateway.php:200
+#: src/Gateway/Gateway.php:161 src/Gateway/Gateway.php:201
 msgid "Last name"
 msgstr ""
 
-#: src/Gateway/Gateway.php:165 src/Gateway/Gateway.php:223
+#: src/Gateway/Gateway.php:166 src/Gateway/Gateway.php:224
 #. translators: 1: field label (e.g. "First name"), 2: comma-separated list of
 #. invalid characters.
 msgid ""
@@ -113,26 +128,34 @@ msgid ""
 "Please remove: \"%2$s\""
 msgstr ""
 
-#: src/Gateway/Gateway.php:307
+#: src/Gateway/Gateway.php:308
 msgid "Can't perform payment. Invalid order."
 msgstr ""
 
-#: src/Gateway/Gateway.php:390
+#: src/Gateway/Gateway.php:403
 #. translators: Gateway mode live|test.
 msgid "Yoco Payments is disabled until a valid %s secret key is saved."
 msgstr ""
 
-#: src/Gateway/Gateway.php:393
+#: src/Gateway/Gateway.php:406
 msgid ""
 "Yoco Payments is disabled until a mode is selected and a valid secret key "
 "is saved."
 msgstr ""
 
-#: src/Gateway/Gateway.php:423
+#: src/Gateway/Gateway.php:436
 #. translators: Gateway mode production|test.
 msgid ""
 "Your gateway is not installed. You must apply and save the plugin %s "
 "secrets."
+msgstr ""
+
+#: src/Gateway/Metadata.php:98
+#. translators: 1: Yoco checkout ID that took the payment, 2: Yoco checkout ID
+#. it replaces as the order's current checkout.
+msgid ""
+"Yoco: Payment received on previous checkout %1$s; it is now the order's "
+"current checkout, replacing checkout %2$s."
 msgstr ""
 
 #: src/Gateway/Notes.php:40
@@ -150,52 +173,52 @@ msgstr ""
 msgid "Yoco: Received refund session ID (%s)."
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:132
+#: src/Gateway/PaymentStatusScheduler.php:164
 msgid "Yoco: Payment capture failed."
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:163
+#: src/Gateway/PaymentStatusScheduler.php:195
 msgid "Yoco: Payment canceled by the customer."
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:327
+#: src/Gateway/PaymentStatusScheduler.php:359
 #. translators: %d: number of attempts.
 msgid "Yoco: Failed to process payment after %d attempts"
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:365
+#: src/Gateway/PaymentStatusScheduler.php:397
 #. translators: 1: attempt number, 2: status.
 msgid "Yoco: Payment status update attempt #%1$d -- obtained status: %2$s"
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:408
+#: src/Gateway/PaymentStatusScheduler.php:440
 #. translators: 1: Yoco payment ID, 2: order status name.
 msgid ""
 "Yoco: Payment %1$s is completed, but the order was not marked paid because "
 "its status (%2$s) does not accept payment. Please check the order."
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:472
+#: src/Gateway/PaymentStatusScheduler.php:504
 #. translators: 1: grace period in hours, 2: payment status.
 msgid ""
 "Yoco: Payment status checks stopped. The order was cancelled more than %1$d "
 "hours ago and the last check returned %2$s."
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:578
+#: src/Gateway/PaymentStatusScheduler.php:610
 #. translators: HTTP status code.
 msgid ""
 "Yoco: Payment status check failed permanently (HTTP %d), automatic status "
 "updates stopped for this order."
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:603
+#: src/Gateway/PaymentStatusScheduler.php:635
 msgid ""
 "Yoco: Payment status check was rejected by Yoco (unauthorized). Please "
 "verify the secret keys in the Yoco Payments settings."
 msgstr ""
 
-#: src/Gateway/PaymentStatusScheduler.php:625
+#: src/Gateway/PaymentStatusScheduler.php:657
 #. translators: %s: reason the secret key is missing.
 msgid "Yoco: Payment status check skipped. %s"
 msgstr ""
@@ -231,15 +254,20 @@ msgstr ""
 msgid "Failed to install plugin. %s"
 msgstr ""
 
-#: src/Gateway/Processors/PaymentProcessor.php:31
-#: src/Gateway/Processors/PaymentProcessor.php:36
+#: src/Gateway/Processors/PaymentProcessor.php:34
+#: src/Gateway/Processors/PaymentProcessor.php:39
 #. translators: order total.
 msgid "A minimum order of R2.00 is required to proceed. Your order total is %s."
 msgstr ""
 
-#: src/Gateway/Processors/PaymentProcessor.php:74
-#: src/Gateway/Processors/PaymentProcessor.php:78
+#: src/Gateway/Processors/PaymentProcessor.php:59
+#: src/Gateway/Processors/PaymentProcessor.php:63
 msgid "Your order could not be processed by Yoco - please try again later."
+msgstr ""
+
+#: src/Gateway/Processors/PaymentProcessor.php:99
+#. translators: 1: expired Yoco checkout ID, 2: new Yoco checkout ID.
+msgid "Yoco: Previous checkout %1$s was expired; created new checkout %2$s."
 msgstr ""
 
 #: src/Gateway/Processors/RefundProcessor.php:75
@@ -306,26 +334,21 @@ msgid "Enable logging"
 msgstr ""
 
 #: src/Gateway/Settings.php:80
-msgid "Error logs"
+msgid "Support"
 msgstr ""
 
 #: src/Gateway/Settings.php:82
-msgid "Click on the field to copy"
+msgid ""
+"Sends the most recent Yoco gateway log entries and your plugin, WordPress, "
+"WooCommerce and PHP versions to Yoco. You get a reference to give to Yoco "
+"support. Nothing is sent until you click the button."
 msgstr ""
 
-#: src/Gateway/Settings.php:84
-msgid "No error logs"
-msgstr ""
-
-#: src/Gateway/Settings.php:87
-msgid "Logs copied"
-msgstr ""
-
-#: src/Gateway/Settings.php:114
+#: src/Gateway/Settings.php:107
 msgid "Yoco: Checkout session canceled."
 msgstr ""
 
-#: src/Gateway/Settings.php:120
+#: src/Gateway/Settings.php:113
 msgid "Yoco: Checkout session failed."
 msgstr ""
 
@@ -333,35 +356,35 @@ msgstr ""
 msgid "Invalid URL for POST request."
 msgstr ""
 
-#: src/Init.php:114
+#: src/Init.php:124
 #. translators: Class Name.
 msgid "Class %1$s not binded!"
 msgstr ""
 
-#: src/Installation/Installation.php:126
+#: src/Installation/Installation.php:144
 #. translators: Gateway mode live|test.
 msgid "Missing %s secret key. Please check the Yoco Payments settings."
 msgstr ""
 
-#: src/Installation/Installation.php:127
+#: src/Installation/Installation.php:145
 msgid ""
 "Missing secret key. Please select a mode and check the Yoco Payments "
 "settings."
 msgstr ""
 
-#: src/Installation/Installation.php:157
+#: src/Installation/Installation.php:175
 msgid "Failed to save Webhook Secret option."
 msgstr ""
 
-#: src/Installation/Installation.php:178
+#: src/Installation/Installation.php:196
 msgid "Failed to save installation ID option."
 msgstr ""
 
-#: src/Integrations/Yoco/Requests/Checkout.php:39
+#: src/Integrations/Yoco/Requests/Checkout.php:48
 msgid "order"
 msgstr ""
 
-#: src/Integrations/Yoco/Requests/Checkout.php:41
+#: src/Integrations/Yoco/Requests/Checkout.php:50
 msgid "from"
 msgstr ""
 
@@ -379,27 +402,47 @@ msgstr ""
 msgid "Unknown event type to parse: %s."
 msgstr ""
 
-#: src/Integrations/Yoco/Webhooks/Parsers/PaymentWebhookPayloadParser.php:42
+#: src/Integrations/Yoco/Webhooks/Parsers/PaymentWebhookPayloadParser.php:47
 #: src/Integrations/Yoco/Webhooks/Parsers/RefundWebhookPayloadParser.php:53
 #. translators: Error message.
 msgid "Webhook request body is invalid. Violated fields: %s."
 msgstr ""
 
-#: src/Integrations/Yoco/Webhooks/Processors/RefundFailedWebhookProcessor.php:49
+#: src/Integrations/Yoco/Webhooks/Processors/PaymentWebhookProcessor.php:71
+#. translators: 1: Yoco payment ID of this webhook, 2: Yoco checkout ID, 3:
+#. Yoco payment ID stored on the order.
+msgid ""
+"Yoco: Duplicate payment %1$s on checkout %2$s. This order is already paid "
+"by %3$s. Contact Yoco support about duplicate payment %1$s on checkout %2$s."
+msgstr ""
+
+#: src/Integrations/Yoco/Webhooks/Processors/RefundFailedWebhookProcessor.php:58
+#. translators: 1: Yoco payment ID, 2: Yoco checkout ID.
+msgid "Yoco: A refund for duplicate payment %1$s on checkout %2$s failed at Yoco."
+msgstr ""
+
+#: src/Integrations/Yoco/Webhooks/Processors/RefundFailedWebhookProcessor.php:76
 #. translators: message.
 msgid "Yoco: %s"
 msgstr ""
 
-#: src/Integrations/Yoco/Webhooks/Processors/RefundFailedWebhookProcessor.php:50
+#: src/Integrations/Yoco/Webhooks/Processors/RefundFailedWebhookProcessor.php:77
 msgid "Yoco: Failed to refund the order."
 msgstr ""
 
-#: src/Repositories/OrdersRepository.php:106
+#: src/Integrations/Yoco/Webhooks/Processors/RefundSucceededWebhookProcessor.php:58
+#. translators: 1: Yoco payment ID, 2: Yoco checkout ID.
+msgid ""
+"Yoco: A refund for duplicate payment %1$s on checkout %2$s was processed by "
+"Yoco."
+msgstr ""
+
+#: src/Repositories/OrdersRepository.php:126
 #. translators: Order ID.
 msgid "Order ID (%s) is not instance of WC_Order."
 msgstr ""
 
-#: yoco_wc_payment_gateway.php:100
+#: yoco_wc_payment_gateway.php:104
 #. translators: %s WooCommerce download URL link.
 msgid ""
 "Yoco Payment Gateway requires WooCommerce to be installed and active. You "

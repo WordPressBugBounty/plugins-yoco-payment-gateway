@@ -41,3 +41,21 @@
 .yoco-hide-key span {
   pointer-events: none;
 }
+
+.yoco-send-logs-result {
+	/* A row centred on its middle: the Copy button is taller than the line of text beside it. */
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	margin-top: 4px;
+}
+
+/* One click selects the whole reference, and nothing around it. */
+.yoco-send-logs-reference {
+	user-select: all;
+}
+
+.yoco-send-logs-result.yoco-send-logs-error {
+	color: #b32d2e;
+}

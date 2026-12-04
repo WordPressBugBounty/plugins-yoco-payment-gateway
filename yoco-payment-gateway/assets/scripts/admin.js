@@ -21,7 +21,73 @@ document.addEventListener('DOMContentLoaded', function() {
     liveKeyFieldWrap.classList.add('yoco-api-key');
     liveKeyFieldWrap.addEventListener('click', event => toggleAPIkey(event));
   }
+
+  const sendLogsButton = document.getElementById('yoco-send-logs');
+
+  if (sendLogsButton) {
+    sendLogsButton.addEventListener('click', () => sendLogs(sendLogsButton));
+  }
 });
+
+function sendLogs(button) {
+  const result = document.getElementById('yoco-send-logs-result');
+  const body   = new URLSearchParams({ action: button.dataset.action, nonce: button.dataset.nonce });
+
+  button.disabled    = true;
+  result.textContent = 'Sending…';
+  result.classList.remove('yoco-send-logs-error');
+
+  fetch(window.ajaxurl, { method: 'POST', credentials: 'same-origin', body })
+    .then(response => response.json())
+    .then(response => {
+      if (response.success && response.data?.reportId) {
+        const found = 0 === response.data.entryCount
+          ? 'No Yoco log entries were found on this site, only your plugin and platform versions were sent.'
+          : 'Logs sent.';
+
+        showSendLogsReference(result, `${found} Give this reference to Yoco support: `, response.data.reportId);
+      } else {
+        showSendLogsError(result, response.data?.message);
+      }
+    })
+    .catch(() => showSendLogsError(result))
+    .finally(() => { button.disabled = false; });
+}
+
+function showSendLogsReference(result, message, reference) {
+  // The reference sits in its own element, so a click selects it without the sentence around it.
+  // textContent: it comes from a server response, never render it as HTML.
+  const code = document.createElement('code');
+
+  code.className   = 'yoco-send-logs-reference';
+  code.textContent = reference;
+
+  result.textContent = message;
+  result.append(code);
+
+  // The clipboard is only there on a secure page, without it the reference can still be selected.
+  if (! navigator.clipboard) {
+    return;
+  }
+
+  const copy = document.createElement('button');
+
+  copy.type        = 'button';
+  copy.className   = 'button button-small yoco-send-logs-copy';
+  copy.textContent = 'Copy';
+  copy.addEventListener('click', () => {
+    navigator.clipboard.writeText(reference)
+      .then(() => { copy.textContent = 'Copied'; })
+      .catch(() => { copy.textContent = 'Could not copy'; });
+  });
+
+  result.append(' ', copy);
+}
+
+function showSendLogsError(result, message) {
+  result.textContent = message || 'The logs could not be sent. Please try again later, or download the Yoco logs from WooCommerce > Status > Logs and attach them to your support request.';
+  result.classList.add('yoco-send-logs-error');
+}
 
 function toggleAPIkey(event) {
   const el = event.target;

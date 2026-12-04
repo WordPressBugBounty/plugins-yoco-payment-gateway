@@ -10,6 +10,10 @@ use Yoco\Core\Dependencies;
 use Yoco\Core\Environment;
 use Yoco\Core\Plugin;
 use Yoco\Cron\CronScheduler;
+use Yoco\Diagnostics\LogFiles;
+use Yoco\Diagnostics\Report;
+use Yoco\Diagnostics\Request as DiagnosticsRequest;
+use Yoco\Diagnostics\SendLogsAction;
 use Yoco\Gateway\Admin\Notices;
 use Yoco\Gateway\Checkout\Availability;
 use Yoco\Gateway\Checkout\Method;
@@ -98,6 +102,12 @@ final class Init extends Singleton {
 		$this->bindPrivate( Actions::class );
 
 		$this->bindPublic( PaymentStatusScheduler::class );
+
+		// Diagnostics: "Send logs to Yoco support".
+		$this->bindPublic( LogFiles::class );
+		$this->bindPublic( Report::class );
+		$this->bindPublic( DiagnosticsRequest::class );
+		$this->bindPrivate( SendLogsAction::class );
 	}
 
 	private function bindPublic( string $class, array $args = array() ): void {

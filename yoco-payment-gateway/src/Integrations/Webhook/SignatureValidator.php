@@ -18,7 +18,23 @@ class SignatureValidator extends WebhookSignatureValidator {
 		parent::__construct( $this->getSecret() );
 	}
 
+	/**
+	 * Verify the signature of a webhook.
+	 *
+	 * Fails closed: without a stored secret for the active mode nothing can be verified, and an HMAC with an
+	 * empty key is one anyone can compute.
+	 *
+	 * @param  string $webhookPayload Raw request body.
+	 * @param  array  $webhookHeaders Webhook id, timestamp and signature headers.
+	 *
+	 * @return bool
+	 */
 	public function validate( string $webhookPayload, array $webhookHeaders ): bool {
+		if ( ! $this->hasSecret() ) {
+			yoco( Logger::class )->logError( 'Failed to verify webhook signature. No webhook secret is stored for the active mode.' );
+			return false;
+		}
+
 		try {
 			$this->verify( $webhookPayload, $webhookHeaders );
 
@@ -32,7 +48,7 @@ class SignatureValidator extends WebhookSignatureValidator {
 	public function getSecret(): string {
 		$settings = get_option( 'woocommerce_class_yoco_wc_payment_gateway_settings', null );
 
-		if ( ! isset( $settings['mode'] ) ) {
+		if ( ! isset( $settings['mode'] ) || ! is_string( $settings['mode'] ) ) {
 			yoco( Logger::class )->logError( 'Invalid yoco gateway settings. Missing mode.' );
 			return '';
 		}
@@ -41,10 +57,6 @@ class SignatureValidator extends WebhookSignatureValidator {
 		 * @var InstallationsManager $installation
 		 */
 		$installation = yoco( InstallationsManager::class );
-
-		if ( ! $installation->hasWebhookSecret( $settings['mode'] ) ) {
-			yoco( Logger::class )->logError( 'Failed to verify signature. Webhook secret is empty.' );
-		}
 
 		return $installation->getWebhookSecret( $settings['mode'] );
 	}

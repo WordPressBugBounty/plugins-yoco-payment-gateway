@@ -8,6 +8,7 @@ use WC_Admin_Settings;
 use WC_Order;
 use WC_Payment_Gateway;
 use WP_Error;
+use Yoco\Diagnostics\SendLogsField;
 use Yoco\Gateway\Processors\OptionsProcessor;
 use Yoco\Gateway\Processors\PaymentProcessor;
 use Yoco\Gateway\Processors\RefundProcessor;
@@ -338,6 +339,18 @@ class Gateway extends WC_Payment_Gateway {
 
 	public function update_admin_options() {
 		$this->process_admin_options();
+	}
+
+	/**
+	 * Render the "Send logs to Yoco support" row, WooCommerce calls this for fields of that type.
+	 *
+	 * @param  string $key Field key.
+	 * @param  array  $data Field definition.
+	 *
+	 * @return string
+	 */
+	public function generate_yoco_send_logs_html( $key, $data ) {
+		return ( new SendLogsField() )->render( (array) $data );
 	}
 
 	public function unset_fields( $options ) {

@@ -3,7 +3,7 @@
 namespace Yoco\Gateway;
 
 use WC_Order;
-use Yoco\Helpers\Logger;
+use Yoco\Diagnostics\SendLogsField;
 use Yoco\Core\Setup;
 use function Yoco\yoco;
 
@@ -77,16 +77,9 @@ class Settings {
 				'default'     => 'yes',
 			),
 			'logs'            => array(
-				'title'             => __( 'Error logs', 'yoco-payment-gateway' ),
-				'type'              => 'textarea',
-				'description'       => yoco( Logger::class )->getErrorLogs() ? __( 'Click on the field to copy', 'yoco-payment-gateway' ) : '',
-				'default'           => yoco( Logger::class )->getErrorLogs(),
-				'placeholder'       => yoco( Logger::class )->getErrorLogs() ? '' : __( 'No error logs', 'yoco-payment-gateway' ),
-				'custom_attributes' => array(
-					'readonly' => 'readonly',
-					'onclick'  => yoco( Logger::class )->getErrorLogs() ? 'this.select(); document.execCommand(\'copy\'); this.nextElementSibling.innerText=\'' . __( 'Logs copied', 'yoco-payment-gateway' ) . '\'; this.blur();' : '',
-				),
-				'css'               => 'padding:2ch;max-width:75ch;height:20ch;font-family:monospace;' . ( yoco( Logger::class )->getErrorLogs() ? 'cursor:copy;' : '' ),
+				'title'       => __( 'Support', 'yoco-payment-gateway' ),
+				'type'        => SendLogsField::TYPE,
+				'description' => __( 'Sends the most recent Yoco gateway log entries and your plugin, WordPress, WooCommerce and PHP versions to Yoco. You get a reference to give to Yoco support. Nothing is sent until you click the button.', 'yoco-payment-gateway' ),
 			),
 		);
 

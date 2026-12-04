@@ -4,7 +4,6 @@ namespace Yoco\Integrations\Yoco\Webhooks\REST;
 
 use ReflectionClass;
 use Yoco\Integrations\Yoco\Webhooks\REST\Routes\Webhook;
-use Yoco\Helpers\Logs;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,7 +16,6 @@ class Router {
 	public function __construct() {
 		$this->routes = array(
 			'webhook' => Webhook::class,
-			'logs'    => Logs::class,
 		);
 
 		add_action( 'rest_api_init', array( $this, 'init' ), 11 );

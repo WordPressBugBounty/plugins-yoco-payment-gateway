@@ -4,6 +4,7 @@ namespace Yoco\Integrations\Webhook\Vendors;
 
 use Exception;
 use Yoco\Helpers\Logger;
+use Yoco\Integrations\Webhook\MissingSecretException;
 use function Yoco\yoco;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,14 +18,37 @@ class WebhookSignatureValidator {
 
 	const SECRET_PREFIX = 'whsec_';
 	const TOLERANCE     = 5 * 60;
+
+	/**
+	 * Shortest key a webhook secret can hold, in bytes. The keys Yoco issues are longer.
+	 */
+	const MIN_KEY_LENGTH = 24;
 	private $secret;
 
 	public function __construct( $secret ) {
-		if ( substr( $secret, 0, strlen( self::SECRET_PREFIX ) ) === self::SECRET_PREFIX ) {
-			$secret = substr( $secret, strlen( self::SECRET_PREFIX ) );
+		$this->secret = self::decodeSecret( $secret );
+	}
+
+	/**
+	 * Turn a stored webhook secret into the key signatures are verified with.
+	 *
+	 * A webhook secret is `whsec_` followed by the base64 of a key of at least MIN_KEY_LENGTH bytes. Anything else
+	 * is not a secret Yoco issued and gives no key: decoded leniently it would become a short or empty key that is
+	 * easy to guess.
+	 *
+	 * @param  mixed $secret Stored webhook secret.
+	 *
+	 * @return string The key, or an empty string when the secret is not usable.
+	 */
+	public static function decodeSecret( $secret ): string {
+		if ( ! is_string( $secret ) || 0 !== strpos( $secret, self::SECRET_PREFIX ) ) {
+			return '';
 		}
 
-		$this->secret = base64_decode( $secret ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		$key = base64_decode( substr( $secret, strlen( self::SECRET_PREFIX ) ), true );
+
+		return is_string( $key ) && strlen( $key ) >= self::MIN_KEY_LENGTH ? $key : '';
 	}
 
 	public static function fromRaw( $secret ) {
@@ -33,7 +57,20 @@ class WebhookSignatureValidator {
 		return $obj;
 	}
 
+	/**
+	 * Tell whether there is a key to verify signatures with.
+	 *
+	 * @return bool
+	 */
+	public function hasSecret(): bool {
+		return is_string( $this->secret ) && '' !== $this->secret;
+	}
+
 	public function verify( $payload, $headers ) {
+		if ( ! $this->hasSecret() ) {
+			throw new MissingSecretException( 'Webhook Signature Validator has no secret' );
+		}
+
 		if (
 			! isset( $headers['webhook_id'] )
 			|| ! isset( $headers['webhook_timestamp'] )

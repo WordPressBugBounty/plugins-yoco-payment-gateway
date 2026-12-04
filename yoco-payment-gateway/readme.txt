@@ -4,7 +4,7 @@ Tags: woocommerce,payment gateway
 Requires at least: 6.4.0
 Tested up to: 7.1
 Requires PHP: 7.4.0
-Stable tag: 3.10.0
+Stable tag: 3.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,8 +64,9 @@ In addition, you can see all your online and in-store payments in one place in y
 
 For any technical inquiries, please follow these steps:
 
-1. Send us the logs by navigating to WooCommerce > Status > Logs and selecting the logs that contain yoco and the date of the issue. Click View and copy the logs.
-1. Use this email [ecommerce@yoco.com](mailto:ecommerce@yoco.com) and send us the logs along with your website URL.
+1. Send us the logs: go to WooCommerce > Settings > Payments > Yoco and click "Send logs to Yoco support". You get a reference.
+1. Use this email [ecommerce@yoco.com](mailto:ecommerce@yoco.com) and send us that reference along with your website URL.
+1. If the logs cannot be sent, navigate to WooCommerce > Status > Logs, select the logs that contain yoco and the date of the issue, click View and copy the logs into your email.
 
 == Installation ==
 
@@ -110,8 +111,19 @@ For any technical inquiries, please follow these steps:
 
 For any technical inquiries, please follow these steps:
 
-1. Send us the logs by navigating to WooCommerce > Status > Logs and selecting the logs that contain yoco and the date of the issue. Click View and copy the logs.
-1. Use this email [ecommerce@yoco.com](mailto:ecommerce@yoco.com?subject=WordPress.org: ) and send us the logs along with your website URL.
+1. Send us the logs: go to WooCommerce > Settings > Payments > Yoco and click "Send logs to Yoco support". You get a reference.
+1. Use this email [ecommerce@yoco.com](mailto:ecommerce@yoco.com?subject=WordPress.org: ) and send us that reference along with your website URL.
+1. If the logs cannot be sent, navigate to WooCommerce > Status > Logs, select the logs that contain yoco and the date of the issue, click View and copy the logs into your email.
+
+== External services ==
+
+This plugin connects your store to Yoco to take payments. It talks to these Yoco services:
+
+* **Yoco payments API** (payments.yoco.com, payments-online.yoco.com): creates checkouts, reads their payment status and requests refunds for your orders. Order amounts, line items, the order's billing name and email address, and your store's return URLs are sent when a customer pays or you refund.
+* **Yoco plugin API** (plugin.yoco.com): registers your store when you save the plugin settings, so Yoco can send payment notifications to it. Your store's name and URL, and the versions of the plugin, WordPress, WooCommerce, PHP and your themes and plugins are sent.
+* **Send logs to Yoco support** (plugin.yoco.com): only when you click the "Send logs to Yoco support" button on the plugin settings page. The most recent entries of the plugin's own logs and the versions of the plugin, WordPress, WooCommerce and PHP are sent, so Yoco support can investigate a problem you report. Nothing is sent without that click.
+
+These services are provided by [Yoco](https://www.yoco.com/za/): [terms and conditions](https://www.yoco.com/za/legal/), [privacy policy](https://www.yoco.com/za/legal/#privacy).
 
 == Screenshots ==
 
@@ -135,6 +147,13 @@ Set the plugin to Test mode, fetch your Test Keys from the [Yoco Business Porta
 More detailed installation notes can be found in [Yoco Gateway for WooCommerce: User Guide.](https://support.yoco.help/s/article/Yoco-for-WooCommerce) or you can [get in touch with us](https://www.yoco.com/za/contact/).
 
 == Changelog ==
+
+= 3.10.1 =
+* Add   - A "Send logs to Yoco support" button under WooCommerce > Settings > Payments > Yoco. On your click it sends the most recent Yoco log entries and your plugin, WordPress, WooCommerce and PHP versions to Yoco, and gives you a reference to quote to support.
+* Fix   - Security: the plugin's log files can no longer be downloaded from your site through a link. Logs are sent to Yoco on your request instead, and the log download route and the "Error logs" block on the settings page are removed.
+* Fix   - Security: webhooks are rejected when no webhook secret is stored for the active mode.
+* Thanks to Guillermo Álvarez Fernández for reporting the log download exposure.
+* Thanks to Naoki Kawahigashi for reporting the webhook verification issue.
 
 = 3.10.0 =
 * Add   - Yoco checkouts expire after 24 hours.
@@ -435,6 +454,9 @@ Change plugin Text Domain from yoco_wc_payment_gateway to yoco-payment-gateway.
 * Initial Release.
 
 == Upgrade Notice ==
+
+= 3.10.1 =
+Security release: fixes webhook verification and removes public access to the plugin's log files. Update recommended.
 
 = 3.10.0 =
 Unpaid Yoco checkouts expire after 24 hours, and "Pay for order" opens a fresh checkout. Older versions cannot recover expired "Pay for order" links once Yoco turns on checkout expiry for all stores.

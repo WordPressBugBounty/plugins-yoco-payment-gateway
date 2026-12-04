@@ -5,7 +5,7 @@
  * Description: Take debit and credit card payments on your store.
  * Author: Yoco
  * Author URI: https://www.yoco.com
- * Version: 3.10.0
+ * Version: 3.10.1
  * Requires at least: 6.4.0
  * Tested up to: 7.1
  * WC requires at least: 8.0.0
@@ -33,6 +33,10 @@ if ( ! defined( 'YOCO_ONLINE_CHECKOUT_URL' ) ) {
 }
 if ( ! defined( 'YOCO_ONLINE_PAYMENT_URL' ) ) {
 	define( 'YOCO_ONLINE_PAYMENT_URL', 'https://payments-online.yoco.com/payments' );
+}
+if ( ! defined( 'YOCO_DIAGNOSTICS_API_URL' ) ) {
+	// %s is the installation ID.
+	define( 'YOCO_DIAGNOSTICS_API_URL', 'https://plugin.yoco.com/api/v2/plugin/installations/%s/diagnostics' );
 }
 if ( ! defined( 'YOCO_INSTALL_API_URL' ) ) {
 	define( 'YOCO_INSTALL_API_URL', 'https://plugin.yoco.com/installation/woocommerce/createOrUpdate' );
@@ -133,6 +137,10 @@ add_action(
 			return;
 		}
 
-		update_option( $version_option_key, YOCO_PLUGIN_VERSION );
+		if ( update_option( $version_option_key, YOCO_PLUGIN_VERSION ) ) {
+			// Rewrite rules are stored: drop the ones a previous version registered and this one no longer does.
+			// A soft flush, the .htaccess file does not change.
+			flush_rewrite_rules( false );
+		}
 	}
 );
